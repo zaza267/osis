@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>OSIS 70 - Wakil</title>
+
+<style>
+    :root{
+        --bg:#f6efe7;
+        --soft-brown:#c8a98c;
+        --panel:#fff8f0;
+        --accent:#b49375;
+        --text:#4b3b32;
+    }
+
+    body {
+        margin: 0;
+        font-family: "Poppins", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+    }
+
+    /* Countdown bar (fixed top) */
+    .countdown-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(90deg, rgba(200,169,140,0.98), rgba(180,145,117,0.98));
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        padding: 10px 12px;
+        z-index: 9999;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+        font-weight: 600;
+    }
+
+    .countdown {
+        display:flex;
+        gap:10px;
+        align-items:center;
+        font-size:14px;
+    }
+
+    .countdown .item {
+        background: rgba(255,255,255,0.12);
+        padding: 6px 10px;
+        border-radius:8px;
+        min-width:54px;
+        text-align:center;
+        font-family: monospace;
+    }
+
+    header {
+        margin-top:60px; /* space for fixed countdown */
+        background: var(--soft-brown);
+        padding: 20px;
+        text-align: center;
+        font-size: 25px;
+        font-weight: bold;
+        color: #3a2d25;
+        letter-spacing: 1px;
+    }
+
+    .container {
+        padding: 20px;
+        max-width:900px;
+        margin: 20px auto;
+    }
+
+    .card {
+        background: var(--panel);
+        border: 2px solid #d9c5b4;
+        padding: 15px 20px;
+        border-radius: 10px;
+        margin-bottom: 15px;
+        cursor: pointer;
+        transition: 0.18s;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+
+    .card:hover {
+        background: #ecdccc;
+        transform: translateY(-3px);
+    }
+
+    h2 {
+        margin-top: 0;
+        color: #3b2e26;
+        font-size:18px;
+    }
+
+    p { margin:4px 0 0 0; color: #5a483f; }
+
+    /* Biodata Page */
+    .biodata-page {
+        display: none;
+        padding: 20px;
+        max-width:900px;
+        margin: 20px auto;
+        background: var(--panel);
+        border-radius: 10px;
+        border: 2px solid #d9c5b4;
+    }
+
+    .back-btn {
+        background: var(--accent);
+        padding: 10px 15px;
+        border: none;
+        border-radius: 8px;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+        margin-bottom: 20px;
+    }
+
+    /* responsive */
+    @media (max-width:600px){
+        .countdown .item { min-width:42px; padding:6px 8px; font-size:12px; }
+        header { font-size:20px; padding:14px; }
+        .container { padding:12px; }
+        .biodata-page { padding:14px; }
+    }
+</style>
+
+<script>
+    // Countdown target: 24 November 2026 00:00:00 (local time)
+    const target = new Date(2026, 10, 24, 0, 0, 0); // month is 0-indexed (10 = November)
+
+    function updateCountdown() {
+        const now = new Date();
+        let diff = target - now;
+        if (diff < 0) {
+            document.getElementById('cd-days').textContent = "00";
+            document.getElementById('cd-hours').textContent = "00";
+            document.getElementById('cd-mins').textContent = "00";
+            document.getElementById('cd-secs').textContent = "00";
+            document.getElementById('cd-caption').textContent = "sudah tiba!";
+            clearInterval(cdInterval);
+            return;
+        }
+
+        const days = Math.floor(diff / (1000*60*60*24));
+        diff -= days * (1000*60*60*24);
+        const hours = Math.floor(diff / (1000*60*60));
+        diff -= hours * (1000*60*60);
+        const mins = Math.floor(diff / (1000*60));
+        diff -= mins * (1000*60);
+        const secs = Math.floor(diff / 1000);
+
+        document.getElementById('cd-days').textContent = String(days).padStart(2,'0');
+        document.getElementById('cd-hours').textContent = String(hours).padStart(2,'0');
+        document.getElementById('cd-mins').textContent = String(mins).padStart(2,'0');
+        document.getElementById('cd-secs').textContent = String(secs).padStart(2,'0');
+    }
+
+    let cdInterval;
+    window.addEventListener('DOMContentLoaded', () => {
+        updateCountdown();
+        cdInterval = setInterval(updateCountdown, 1000);
+    });
+
+    // navigation show/hide biodata
+    function openBio(id) {
+        document.getElementById("list-page").style.display = "none";
+        document.getElementById(id).style.display = "block";
+        window.scrollTo(0,0);
+    }
+
+    function goBack() {
+        let pages = document.querySelectorAll(".biodata-page");
+        pages.forEach(p => p.style.display = "none");
+        document.getElementById("list-page").style.display = "block";
+    }
+</script>
+
+</head>
+<body>
+
+<!-- Countdown fixed top -->
+<div class="countdown-bar" role="status" aria-live="polite">
+    <div id="cd-caption">Heading to 24 November 2026</div>
+    <div class="countdown" aria-hidden="false" style="margin-left:10px;">
+        <div class="item"><div id="cd-days">00</div><small>hari</small></div>
+        <div class="item"><div id="cd-hours">00</div><small>jam</small></div>
+        <div class="item"><div id="cd-mins">00</div><small>mnt</small></div>
+        <div class="item"><div id="cd-secs">00</div><small>dtk</small></div>
+    </div>
+</div>
+
+<header>OSIS 70
+</header>
+
+<!-- LIST PAGE -->
+<div class="container" id="list-page">
+
+    <div class="card" onclick="openBio('waksek')">
+        <h2>Gregorius Vola Manurung</h2>
+        <p>Wakil Ketua</p>
+    </div>
+
+    <div class="card" onclick="openBio('waksek')">
+        <h2>Alexa Artana Gurning</h2>
+        <p>Wakil Sekretaris</p>
+    </div>
+
+    <div class="card" onclick="openBio('wakbend')">
+        <h2>Callisha Vira Christabel Silahaloho</h2>
+        <p>Wakil Bendahara</p>
+    </div>
+
+    <div class="card" onclick="openBio('wakacara')">
+        <h2>Eci Sesilia Carla Tarigan</h2>
+        <p>Wakil Acara</p>
+    </div>
+
+    <div class="card" onclick="openBio('wakhumas')">
+        <h2>Aurelia Eunike Br. Pasaribu</h2>
+        <p>Wakil Humas</p>
+    </div>
+
+    <div class="card" onclick="openBio('wakiptek')">
+        <h2>Asia Shine Debora Sembiring</h2>
+        <p>Wakil Dokumentasi</p>
+    </div>
+
+    <div class="card" onclick="openBio('wakiptek')">
+        <h2>Maria Eunike Beatrice Situmeeang</h2>
+        <p>Wakil Iptek</p>
+    </div>
+
+    <div class="card" onclick="openBio('wakkesenian')">
+        <h2>Princilla Conthesya Gultom</h2>
+        <p>Wakil Kesenian</p>
+    </div>
+
+    <div class="card" onclick="openBio('wakdekor')">
+        <h2>Theresia Elena Putri Sinuraya</h2>
+        <p>Wakil Dekorasi</p>
+    </div>
+
+    <div class="card" onclick="openBio('wakkonsumsi')">
+        <h2>Jessenia Angeli Marbun</h2>
+        <p>Wakil Konsumsi</p>
+    </div>
+
+    <div class="card" onclick="openBio('wakperalatan')">
+        <h2>Oryza Pranantha Ginting</h2>
+        <p>Wakil Peralatan</p>
+    </div>
+
+    <div class="card" onclick="openBio('wakkeamanan')">
+        <h2>Gavra Adrian Sinambela</h2>
+        <p>Wakil Keamanan</p>
+    </div>
+
+    <div class="card" onclick="openBio('wakolahraga')">
+        <h2>Ewaldo Reynard Christian Pardede</h2>
+        <p>Wakil Olahraga</p>
+    </div>
+
+    <div class="card" onclick="openBio('wakekskul')">
+        <h2>Keisya Ayu Sinaga</h2>
+        <p>Wakil Pengawasan Ekskul</p>
+    </div>
+
+    <div class="card" onclick="openBio('wakmulti')">
+        <h2>Deven Lungguh Tuah Pardede</h2>
+        <p>Wakil Multifungsi</p>
+    </div>
+
+    <div class="card" onclick="openBio('wakrohani')">
+        <h2>Arthanta Elgrace Nainggolan</h2>
+        <p>Wakil Kerohanian</p>
+    </div>
+
+</div>
+
+<!-- ============================ BIODATA PAGES ============================ -->
+
+<div class="biodata-page" id="waksek">
+    <button class="back-btn" onclick="goBack()">Kembali</button>
+    <h2>Gregorius Vola Manurung</h2>
+    <p><b>Kelas:</b> X MB 1</p>
+    <p><b>Tanggal Lahir:</b> -</p>
+</div>
+
+<div class="biodata-page" id="waksek">
+    <button class="back-btn" onclick="goBack()">Kembali</button>
+    <h2>Alexa Artana Gurning</h2>
+    <p><b>Kelas:</b> X MB 11</p>
+    <p><b>Tanggal Lahir:</b> -</p>
+</div>
+
+<div class="biodata-page" id="wakbend">
+    <button class="back-btn" onclick="goBack()">Kembali</button>
+    <h2>Callisha Vira Christabel Silahaloho</h2>
+    <p><b>Kelas:</b> X MB 3</p>
+    <p><b>Tanggal Lahir:</b> -</p>
+</div>
+
+<div class="biodata-page" id="wakacara">
+    <button class="back-btn" onclick="goBack()">Kembali</button>
+    <h2>Eci Sesilia Carla Tarigan</h2>
+    <p><b>Kelas:</b> X MB 8</p>
+    <p><b>Tanggal Lahir:</b> -</p>
+</div>
+
+<div class="biodata-page" id="wakhumas">
+    <button class="back-btn" onclick="goBack()">Kembali</button>
+    <h2>Aurelia Eunike Br. Pasaribu</h2>
+    <p><b>Kelas:</b> X MB 4</p>
+    <p><b>Tanggal Lahir:</b> -</p>
+</div>
+
+<div class="biodata-page" id="wakhumas">
+    <button class="back-btn" onclick="goBack()">Kembali</button>
+    <h2>Asia Shine Debora Sembiring</h2>
+    <p><b>Kelas:</b> X MB 9</p>
+    <p><b>Tanggal Lahir:</b> -</p>
+</div>
+
+<div class="biodata-page" id="wakiptek">
+    <button class="back-btn" onclick="goBack()">Kembali</button>
+    <h2>Maria Eunike Beatrice Situmeeang</h2>
+    <p><b>Kelas:</b> X MB 9</p>
+    <p><b>Tanggal Lahir:</b> -</p>
+</div>
+
+<div class="biodata-page" id="wakkesenian">
+    <button class="back-btn" onclick="goBack()">Kembali</button>
+    <h2>Princilla Conthesya Gultom</h2>
+    <p><b>Kelas:</b> X MB 5</p>
+    <p><b>Tanggal Lahir:</b> -</p>
+</div>
+
+<div class="biodata-page" id="wakdekor">
+    <button class="back-btn" onclick="goBack()">Kembali</button>
+    <h2>Theresia Elena Putri Sinuraya</h2>
+    <p><b>Kelas:</b> X MB 5</p>
+    <p><b>Tanggal Lahir:</b> -</p>
+</div>
+
+<div class="biodata-page" id="wakkonsumsi">
+    <button class="back-btn" onclick="goBack()">Kembali</button>
+    <h2>Jessenia Angeli Marbun</h2>
+    <p><b>Kelas:</b> X MB 2</p>
+    <p><b>Tanggal Lahir:</b> -</p>
+</div>
+
+<div class="biodata-page" id="wakperalatan">
+    <button class="back-btn" onclick="goBack()">Kembali</button>
+    <h2>Oryza Pranantha Ginting</h2>
+    <p><b>Kelas:</b> X MB 11</p>
+    <p><b>Tanggal Lahir:</b> -</p>
+</div>
+
+<div class="biodata-page" id="wakkeamanan">
+    <button class="back-btn" onclick="goBack()">Kembali</button>
+    <h2>Gavra Adrian Sinambela</h2>
+    <p><b>Kelas:</b> X MB 4</p>
+    <p><b>Tanggal Lahir:</b> -</p>
+</div>
+
+<div class="biodata-page" id="wakolahraga">
+    <button class="back-btn" onclick="goBack()">Kembali</button>
+    <h2>Ewaldo Reynard Christian Pardede</h2>
+    <p><b>Kelas:</b> X MB 5</p>
+    <p><b>Tanggal Lahir:</b> -</p>
+</div>
+
+<div class="biodata-page" id="wakekskul">
+    <button class="back-btn" onclick="goBack()">Kembali</button>
+    <h2>Keisya Ayu Sinaga</h2>
+    <p><b>Kelas:</b> X MB 1</p>
+    <p><b>Tanggal Lahir:</b> -</p>
+</div>
+
+<div class="biodata-page" id="wakmulti">
+    <button class="back-btn" onclick="goBack()">Kembali</button>
+    <h2>Deven Lungguh Tuah Pardede</h2>
+    <p><b>Kelas:</b> X MB 2</p>
+    <p><b>Tanggal Lahir:</b> -</p>
+</div>
+
+<div class="biodata-page" id="wakrohani">
+    <button class="back-btn" onclick="goBack()">Kembali</button>
+    <h2>Arthanta Elgrace Nainggolan</h2>
+    <p><b>Kelas:</b> X MB 4</p>
+    <p><b>Tanggal Lahir:</b> -</p>
+</div>
+
+</body>
+</html>
